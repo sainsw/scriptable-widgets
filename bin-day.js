@@ -459,14 +459,37 @@ function failed(message) {
 // where the system's own widgets sit straight on the wallpaper.
 const CLEAR = /\bclear\b/i.test(args.widgetParameter ?? "")
 const FAMILY = config.widgetFamily ?? args.queryParameters.size ?? "medium"
-let widget
-try {
-  widget = build(await loadOrCached(), FAMILY)
-} catch (e) {
-  widget = failed(e.message)
+
+// Run in the app once there's a UPRN, it offers to change it, for a move:
+// the new one is asked for straight away and the old house's dates dropped.
+let cancelled = false
+if (!config.runsInWidget && Keychain.contains(KEY)) {
+  const a = new Alert()
+  a.title = "Bin day"
+  a.message = `UPRN ${Keychain.get(KEY)}`
+  a.addAction("Show widget")
+  a.addDestructiveAction("Change address")
+  a.addCancelAction("Cancel")
+  const i = await a.present()
+  if (i === 1) {
+    Keychain.remove(KEY)
+    const fm = FileManager.local()
+    const cache = fm.joinPath(fm.documentsDirectory(), `${Script.name()}.json`)
+    if (fm.fileExists(cache)) fm.remove(cache)
+  }
+  cancelled = i === -1
 }
-if (config.runsInWidget) Script.setWidget(widget)
-else if (FAMILY === "small") await widget.presentSmall()
-else if (FAMILY === "large") await widget.presentLarge()
-else await widget.presentMedium()
+
+let widget
+if (!cancelled) {
+  try {
+    widget = build(await loadOrCached(), FAMILY)
+  } catch (e) {
+    widget = failed(e.message)
+  }
+  if (config.runsInWidget) Script.setWidget(widget)
+  else if (FAMILY === "small") await widget.presentSmall()
+  else if (FAMILY === "large") await widget.presentLarge()
+  else await widget.presentMedium()
+}
 Script.complete()

@@ -49,7 +49,8 @@ page.
 To set it up, find your UPRN (the council's number for your address) by
 searching your postcode at [findmyaddress.co.uk](https://www.findmyaddress.co.uk),
 then run the script once in Scriptable and paste it in. It's kept in the
-Keychain as `bin_day_uprn`, so your address isn't in the file.
+Keychain as `bin_day_uprn`, so your address isn't in the file. After a move,
+run it in Scriptable again and pick *Change address* to paste the new one.
 
 ## Toyota
 
